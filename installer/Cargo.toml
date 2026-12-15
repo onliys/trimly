@@ -1,0 +1,35 @@
+[package]
+name = "trimly-setup"
+version = "1.0.0"
+description = "Trimly 설치 프로그램"
+edition = "2021"
+authors = ["Onliy"]
+license = "ISC"
+homepage = "https://github.com/onliys"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["custom-protocol"] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zstd = "0.13"
+winreg = "0.55"
+mslnk = "0.1"
+dirs = "6"
+sys-locale = "0.3"
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_Storage_FileSystem",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_UI_Shell",
+] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

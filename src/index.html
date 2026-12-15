@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>Trimly</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<!-- 화면 글자는 data-i18n* 속성의 키로 locales/*.json에서 채움 (i18n-pending: 번역 적용 전까지 숨김) -->
+<body class="no-file i18n-pending">
+  <!-- 타이틀 바 -->
+  <header class="titlebar">
+    <div class="brand">
+      <svg class="logo" viewBox="120 120 784 784"><g stroke-width="56"><path d="M 249 249 A 372 372 0 1 0 775 249"/><circle cx="372" cy="724" r="62"/><circle cx="652" cy="724" r="62"/><path d="M 406 672 L 700 230M 618 672 L 324 230"/></g><circle class="fill" cx="512" cy="513" r="44"/></svg>
+      <span>Trimly</span>
+    </div>
+    <button class="tb-btn" id="btnOpen" data-i18n-title="tb.open.tip">
+      <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="tb.open"></span>
+    </button>
+    <button class="tb-btn" id="btnSettings" data-i18n-title="tb.settings.tip">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span data-i18n="tb.settings"></span>
+    </button>
+    <div class="file-title" id="fileTitle"></div>
+  </header>
+
+  <main class="layout">
+    <!-- 미리보기 + 타임라인 -->
+    <section class="stage panel">
+      <div class="viewer" id="viewer">
+        <video id="video" preload="auto" playsinline></video>
+
+        <div class="dropzone" id="dropzone">
+          <svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+          <p data-i18n="drop.text"></p>
+          <button class="btn" id="btnOpen2" data-i18n="drop.open"></button>
+        </div>
+
+        <div class="status hidden" id="viewerStatus">
+          <div class="spinner"></div>
+          <span id="viewerStatusText"></span>
+        </div>
+
+        <div class="drag-hint" id="dragHint" data-i18n="drop.release"></div>
+      </div>
+
+      <div class="controls">
+        <div class="transport">
+          <button class="icon-btn" id="btnPrevFrame" data-i18n-title="ctl.prevFrame.tip">
+            <svg viewBox="0 0 24 24"><path d="M7 5v14"/><path d="M17 6.5v11l-8-5.5z" class="fill"/></svg>
+          </button>
+          <button class="icon-btn play" id="btnPlay" data-i18n-title="ctl.play.tip">
+            <svg viewBox="0 0 24 24" class="ic-play"><path d="M8 5.5v13l10.5-6.5z" class="fill"/></svg>
+            <svg viewBox="0 0 24 24" class="ic-pause"><rect x="7" y="5.5" width="3.2" height="13" rx=".6" class="fill"/><rect x="13.8" y="5.5" width="3.2" height="13" rx=".6" class="fill"/></svg>
+          </button>
+          <button class="icon-btn" id="btnNextFrame" data-i18n-title="ctl.nextFrame.tip">
+            <svg viewBox="0 0 24 24"><path d="M17 5v14"/><path d="M7 6.5v11l8-5.5z" class="fill"/></svg>
+          </button>
+
+          <div class="timecode"><span id="curTime">00:00.000</span><span class="sep">/</span><span id="durTime">00:00.000</span></div>
+
+          <div class="spacer"></div>
+
+          <button class="btn sm" id="btnSetIn" data-i18n="ctl.setIn" data-i18n-title="ctl.setIn.tip"></button>
+          <button class="btn sm" id="btnSetOut" data-i18n="ctl.setOut" data-i18n-title="ctl.setOut.tip"></button>
+          <div class="divider"></div>
+          <button class="btn sm" id="btnSplit" data-i18n-title="ctl.split.tip">
+            <svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8.2 8.3 19 17M8.2 15.7 19 7"/></svg>
+            <span data-i18n="ctl.split"></span>
+          </button>
+          <button class="btn sm" id="btnCut" data-i18n-title="ctl.cut.tip">
+            <svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>
+            <span id="btnCutText"></span>
+          </button>
+          <button class="icon-btn hidden" id="btnUndo" data-i18n-title="ctl.undo.tip">
+            <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+          </button>
+          <div class="divider"></div>
+          <button class="icon-btn" id="btnPlaySel" data-i18n-title="ctl.playSel.tip">
+            <svg viewBox="0 0 24 24"><path d="M4 5v14M20 5v14"/><path d="M9.5 8.5v7l6-3.5z" class="fill"/></svg>
+          </button>
+          <button class="icon-btn" id="btnMute" data-i18n-title="ctl.mute.tip">
+            <svg viewBox="0 0 24 24" class="ic-vol"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" class="fill"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+            <svg viewBox="0 0 24 24" class="ic-mute"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" class="fill"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>
+          </button>
+        </div>
+
+        <div class="timeline" id="timeline">
+          <div class="scrub" id="scrub"><div class="scrub-line"><div class="scrub-fill" id="scrubFill"></div></div></div>
+          <div class="thumbs" id="thumbs"></div>
+          <div class="cuts" id="cuts"></div>
+          <div class="dim" id="dimLeft"></div>
+          <div class="dim right" id="dimRight"></div>
+          <div class="range" id="range">
+            <div class="handle in" id="handleIn"></div>
+            <div class="handle out" id="handleOut"></div>
+          </div>
+          <div class="playhead" id="playhead"><div class="knob" id="knob"></div></div>
+        </div>
+        <div class="timeline-labels">
+          <span><span data-i18n="tl.start"></span> <b id="lblIn">00:00.000</b></span>
+          <span><span data-i18n="tl.length"></span> <b id="lblLen">00:00.000</b><em id="lblCuts"></em></span>
+          <span><span data-i18n="tl.end"></span> <b id="lblOut">00:00.000</b></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 사이드바 -->
+    <aside class="sidebar">
+      <section class="panel card">
+        <h3 data-i18n="info.title"></h3>
+        <dl class="info">
+          <div><dt data-i18n="info.res"></dt><dd id="iRes">—</dd></div>
+          <div><dt data-i18n="info.fps"></dt><dd id="iFps">—</dd></div>
+          <div><dt data-i18n="info.dur"></dt><dd id="iDur">—</dd></div>
+          <div><dt data-i18n="info.codec"></dt><dd id="iCodec">—</dd></div>
+          <div><dt data-i18n="info.size"></dt><dd id="iSize">—</dd></div>
+          <div><dt data-i18n="info.fmt"></dt><dd id="iFmt">—</dd></div>
+        </dl>
+      </section>
+
+      <section class="panel card">
+        <div class="card-head">
+          <h3 data-i18n="tracks.title"></h3>
+          <span class="tag hidden" id="audioPrep"></span>
+        </div>
+        <div class="tracks" id="tracks"><div class="empty">—</div></div>
+        <p class="hint" id="trackHint"></p>
+      </section>
+
+      <section class="panel card">
+        <h3 data-i18n="exp.title"></h3>
+
+        <div class="field">
+          <label data-i18n="exp.range"></label>
+          <div class="time-inputs">
+            <input type="text" id="inStart" spellcheck="false" placeholder="00:00.000">
+            <span class="arrow">–</span>
+            <input type="text" id="inEnd" spellcheck="false" placeholder="00:00.000">
+          </div>
+        </div>
+
+        <div class="field">
+          <label data-i18n="exp.format"></label>
+          <select id="selFormat">
+            <optgroup data-i18n-label="fmt.group.video">
+              <option value="mp4">MP4</option>
+              <option value="mov">MOV</option>
+              <option value="mkv">MKV</option>
+              <option value="webm">WEBM</option>
+            </optgroup>
+            <optgroup data-i18n-label="fmt.group.anim">
+              <option value="gif">GIF</option>
+              <option value="webp" data-i18n="fmt.webp"></option>
+            </optgroup>
+            <optgroup data-i18n-label="fmt.group.audio">
+              <option value="mp3">MP3</option>
+              <option value="wav">WAV</option>
+              <option value="ogg">OGG</option>
+              <option value="m4a">M4A</option>
+              <option value="flac">FLAC</option>
+              <option value="opus">OPUS</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="field" id="rowFps">
+          <label data-i18n="exp.fps"></label>
+          <div class="seg" id="segFps">
+            <button data-v="source" class="on"><span data-i18n="exp.fps.source"></span><small id="srcFps"></small></button>
+            <button data-v="15">15</button>
+            <button data-v="24">24</button>
+            <button data-v="30">30</button>
+            <button data-v="60">60</button>
+            <button data-v="custom" data-i18n="exp.fps.custom"></button>
+          </div>
+          <div class="custom-fps hidden" id="customFpsRow">
+            <input type="number" id="customFps" min="1" max="240" step="0.001" value="25">
+            <span>fps</span>
+          </div>
+        </div>
+
+        <div class="field" id="rowMode">
+          <label data-i18n="exp.mode"></label>
+          <div class="seg" id="segMode">
+            <button data-v="original" class="on" data-i18n="mode.original"></button>
+            <button data-v="custom" data-i18n="mode.custom"></button>
+          </div>
+        </div>
+
+        <div id="customBox">
+          <div class="field" id="rowCodec">
+            <label data-i18n="exp.codec"></label>
+            <div class="seg" id="segCodec">
+              <button data-v="h264" class="on">H.264</button>
+              <button data-v="hevc">H.265 (HEVC)</button>
+            </div>
+          </div>
+
+          <div class="field" id="rowQuality">
+            <label><span data-i18n="exp.quality"></span> <span class="val" id="qualityVal"></span></label>
+            <input type="range" id="quality" min="0" max="100" step="1" value="70">
+            <div class="range-ends"><span data-i18n="exp.quality.small"></span><span data-i18n="exp.quality.high"></span></div>
+          </div>
+
+          <div class="field" id="rowSpeed">
+            <label data-i18n="exp.speed"></label>
+            <div class="seg" id="segSpeed">
+              <button data-v="fast" data-i18n="speed.fast"></button>
+              <button data-v="medium" class="on" data-i18n="speed.medium"></button>
+              <button data-v="slow" data-i18n="speed.slow"></button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field" id="rowRes">
+              <label data-i18n="exp.res"></label>
+              <select id="selRes"><option value=""></option></select>
+            </div>
+            <div class="field" id="rowAbr">
+              <label data-i18n="exp.abr"></label>
+              <select id="selAbr">
+                <option value="96">96 kbps</option>
+                <option value="128">128 kbps</option>
+                <option value="160">160 kbps</option>
+                <option value="192" selected>192 kbps</option>
+                <option value="256">256 kbps</option>
+                <option value="320">320 kbps</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" id="rowSize">
+            <label data-i18n="exp.size"></label>
+            <select id="selSize">
+              <option value="" data-i18n="size.none"></option>
+              <option value="10" data-i18n="size.10"></option>
+              <option value="25">25 MB</option>
+              <option value="50" data-i18n="size.50"></option>
+              <option value="100">100 MB</option>
+              <option value="500" data-i18n="size.500"></option>
+              <option value="custom" data-i18n="size.custom"></option>
+            </select>
+            <div class="custom-fps hidden" id="customSizeRow">
+              <input type="number" id="customSize" min="1" max="100000" step="1" value="10">
+              <span>MB</span>
+            </div>
+          </div>
+
+        </div>
+
+        <ul class="notes" id="planNotes"></ul>
+
+        <button class="btn accent wide" id="btnExport" data-i18n="exp.button" data-i18n-title="exp.button.tip" disabled></button>
+      </section>
+
+    </aside>
+  </main>
+
+  <!-- 설정 -->
+  <section class="settings hidden" id="settings">
+    <nav class="s-nav panel">
+      <button class="s-back" id="btnCloseSettings" data-i18n-title="set.back.tip">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        <span data-i18n="set.back"></span>
+      </button>
+      <a href="#s-export" class="on" data-i18n="nav.export"></a>
+      <a href="#s-save" data-i18n="nav.save"></a>
+      <a href="#s-encode" data-i18n="nav.encode"></a>
+      <a href="#s-edit" data-i18n="nav.edit"></a>
+      <a href="#s-language" data-i18n="nav.language"></a>
+      <a href="#s-system" data-i18n="nav.system"></a>
+      <a href="#s-about" data-i18n="nav.about"></a>
+    </nav>
+
+    <div class="s-content" id="settingsContent">
+      <!-- 내보내기 기본값 -->
+      <section class="s-group" id="s-export">
+        <h2 data-i18n="nav.export"></h2>
+        <p class="s-lead" data-i18n="s.export.lead"></p>
+        <div class="s-card panel">
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.remember"></div><div class="s-desc" data-i18n="s.remember.desc"></div></div>
+            <div class="s-ctl"><span class="switch"><input type="checkbox" data-key="rememberLast"><span class="slider"></span></span></div>
+          </div>
+        </div>
+        <div class="s-card panel">
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.format"></div></div>
+            <div class="s-ctl">
+              <select data-key="export.format">
+                <optgroup data-i18n-label="fmt.group.video"><option value="mp4">MP4</option><option value="mov">MOV</option><option value="mkv">MKV</option><option value="webm">WEBM</option></optgroup>
+                <optgroup data-i18n-label="fmt.group.anim"><option value="gif">GIF</option><option value="webp" data-i18n="fmt.webp"></option></optgroup>
+                <optgroup data-i18n-label="fmt.group.audio"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="ogg">OGG</option><option value="m4a">M4A</option><option value="flac">FLAC</option><option value="opus">OPUS</option></optgroup>
+              </select>
+            </div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.fps"></div></div>
+            <div class="s-ctl">
+              <select data-key="export.fps">
+                <option value="source" data-i18n="exp.fps.source"></option><option value="15">15</option><option value="24">24</option>
+                <option value="30">30</option><option value="60">60</option><option value="custom" data-i18n="size.custom"></option>
+              </select>
+              <input type="number" class="s-num" data-key="export.customFps" data-show-if="export.fps=custom" min="1" max="240" step="0.001">
+            </div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.mode"></div><div class="s-desc" data-i18n="s.mode.desc"></div></div>
+            <div class="s-ctl">
+              <select data-key="export.mode"><option value="original" data-i18n="mode.original"></option><option value="custom" data-i18n="mode.custom"></option></select>
+            </div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.codec"></div></div>
+            <div class="s-ctl"><select data-key="export.vcodec"><option value="h264">H.264</option><option value="hevc">H.265 (HEVC)</option></select></div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.quality"></div><div class="s-desc" data-i18n="s.quality.desc"></div></div>
+            <div class="s-ctl s-range"><input type="range" data-key="export.quality" min="0" max="100" step="1"><span class="s-val" data-val-of="export.quality"></span></div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.speed"></div></div>
+            <div class="s-ctl"><select data-key="export.speed"><option value="fast" data-i18n="speed.fast"></option><option value="medium" data-i18n="speed.medium"></option><option value="slow" data-i18n="speed.slow"></option></select></div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.res"></div><div class="s-desc" data-i18n="s.res.desc"></div></div>
+            <div class="s-ctl">
+              <select data-key="export.height">
+                <option value="" data-i18n="res.source"></option><option value="2160">2160p</option><option value="1440">1440p</option><option value="1080">1080p</option>
+                <option value="720">720p</option><option value="480">480p</option><option value="360">360p</option><option value="240">240p</option>
+              </select>
+            </div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.abr"></div></div>
+            <div class="s-ctl">
+              <select data-key="export.abr">
+                <option value="96">96 kbps</option><option value="128">128 kbps</option><option value="160">160 kbps</option>
+                <option value="192">192 kbps</option><option value="256">256 kbps</option><option value="320">320 kbps</option>
+              </select>
+            </div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.size"></div><div class="s-desc" data-i18n="s.size.desc"></div></div>
+            <div class="s-ctl">
+              <select data-key="export.sizeLimit">
+                <option value="" data-i18n="size.none"></option><option value="10">10 MB</option><option value="25">25 MB</option>
+                <option value="50">50 MB</option><option value="100">100 MB</option><option value="500">500 MB</option><option value="custom" data-i18n="size.custom"></option>
+              </select>
+              <input type="number" class="s-num" data-key="export.customSize" data-show-if="export.sizeLimit=custom" min="1" max="100000" step="1">
+            </div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-desc" data-i18n="s.saveDefault.desc"></div></div>
+            <div class="s-ctl"><button class="btn sm" id="btnSaveCurrentAsDefault" data-i18n="s.saveDefault"></button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 저장 -->
+      <section class="s-group" id="s-save">
+        <h2 data-i18n="nav.save"></h2>
+        <div class="s-card panel">
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.saveLoc"></div></div>
+            <div class="s-ctl"><select data-key="saveLocation"><option value="source" data-i18n="saveLoc.source"></option><option value="folder" data-i18n="saveLoc.folder"></option></select></div>
+          </div>
+          <div class="s-row" data-show-if="saveLocation=folder">
+            <div class="s-text"><div class="s-title" data-i18n="s.folder"></div><div class="s-desc s-path" id="saveFolderText"></div></div>
+            <div class="s-ctl"><button class="btn sm" id="btnPickFolder" data-i18n="s.browse"></button></div>
+          </div>
+          <div class="s-row column">
+            <div class="s-text"><div class="s-title" data-i18n="s.pattern"></div><div class="s-desc" data-i18n="s.pattern.desc"></div></div>
+            <div class="s-ctl wide">
+              <input type="text" data-key="fileNamePattern" spellcheck="false" id="namePattern">
+              <div class="tokens" id="nameTokens">
+                <button data-t="{name}">{name} <span data-i18n="tok.name"></span></button>
+                <button data-t="{date}">{date} <span data-i18n="tok.date"></span></button>
+                <button data-t="{time}">{time} <span data-i18n="tok.time"></span></button>
+                <button data-t="{start}">{start} <span data-i18n="tok.start"></span></button>
+                <button data-t="{end}">{end} <span data-i18n="tok.end"></span></button>
+                <button data-t="{format}">{format} <span data-i18n="tok.format"></span></button>
+              </div>
+              <div class="s-desc"><span data-i18n="s.preview"></span> <b id="namePreview"></b></div>
+            </div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.ask"></div><div class="s-desc" data-i18n="s.ask.desc"></div></div>
+            <div class="s-ctl"><span class="switch"><input type="checkbox" data-key="askSaveLocation"><span class="slider"></span></span></div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.after"></div></div>
+            <div class="s-ctl"><select data-key="afterExport"><option value="notify" data-i18n="after.notify"></option><option value="reveal" data-i18n="after.reveal"></option><option value="open" data-i18n="after.open"></option></select></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 인코딩 -->
+      <section class="s-group" id="s-encode">
+        <h2 data-i18n="nav.encode"></h2>
+        <div class="s-card panel">
+          <div class="s-row">
+            <div class="s-text">
+              <div class="s-title" data-i18n="s.hw"></div>
+              <div class="s-desc" data-i18n="s.hw.desc"></div>
+              <div class="s-desc" id="hwStatus"></div>
+            </div>
+            <div class="s-ctl">
+              <select data-key="hwAccel" id="hwSelect">
+                <option value="off" data-i18n="hw.off"></option>
+                <option value="nvenc">NVIDIA NVENC</option>
+                <option value="qsv">Intel Quick Sync</option>
+                <option value="amf">AMD AMF</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 편집 · 재생 -->
+      <section class="s-group" id="s-edit">
+        <h2 data-i18n="nav.edit"></h2>
+        <div class="s-card panel">
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.tracks"></div><div class="s-desc" data-i18n="s.tracks.desc"></div></div>
+            <div class="s-ctl"><select data-key="audioTracks"><option value="all" data-i18n="tracks.all"></option><option value="default" data-i18n="tracks.default"></option></select></div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.seekStep"></div></div>
+            <div class="s-ctl"><input type="number" class="s-num" data-key="seekStep" min="1" max="120" step="1"><span class="s-unit" data-i18n="unit.sec"></span></div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.loop"></div><div class="s-desc" data-i18n="s.loop.desc"></div></div>
+            <div class="s-ctl"><span class="switch"><input type="checkbox" data-key="loopSelection"><span class="slider"></span></span></div>
+          </div>
+        </div>
+        <div class="s-card panel">
+          <div class="s-row column">
+            <div class="s-text"><div class="s-title" data-i18n="s.keys"></div></div>
+            <dl class="keys">
+              <div><dt>Space</dt><dd data-i18n="key.play"></dd></div>
+              <div><dt>← / →</dt><dd data-i18n="key.frame"></dd></div>
+              <div><dt>Shift + ← / →</dt><dd data-i18n="key.step"></dd></div>
+              <div><dt>I / O</dt><dd data-i18n="key.inout"></dd></div>
+              <div><dt>S</dt><dd data-i18n="key.split"></dd></div>
+              <div><dt>Delete</dt><dd data-i18n="key.cut"></dd></div>
+              <div><dt>Ctrl + Z</dt><dd data-i18n="key.undo"></dd></div>
+              <div><dt>Home / End</dt><dd data-i18n="key.homeEnd"></dd></div>
+              <div><dt>M</dt><dd data-i18n="key.mute"></dd></div>
+              <div><dt>Ctrl + O</dt><dd data-i18n="key.open"></dd></div>
+              <div><dt>Ctrl + E</dt><dd data-i18n="key.export"></dd></div>
+              <div><dt>Ctrl + ,</dt><dd data-i18n="key.settings"></dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- 언어 -->
+      <section class="s-group" id="s-language">
+        <h2 data-i18n="nav.language"></h2>
+        <div class="s-card panel">
+          <div class="s-row">
+            <div class="s-text"><div class="s-title">Language · <span data-i18n="s.lang"></span></div><div class="s-desc" data-i18n="s.lang.desc"></div></div>
+            <div class="s-ctl"><select id="langSelect"></select></div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.langFiles"></div><div class="s-desc" data-i18n="s.langFiles.desc"></div></div>
+            <div class="s-ctl">
+              <button class="btn sm" id="btnLangFolder" data-i18n="s.langFiles.open"></button>
+              <button class="btn sm" id="btnLangReload" data-i18n="s.langFiles.reload"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 시스템 -->
+      <section class="s-group" id="s-system">
+        <h2 data-i18n="nav.system"></h2>
+        <div class="s-card panel">
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.shell"></div><div class="s-desc" data-i18n="s.shell.desc"></div></div>
+            <div class="s-ctl"><span class="switch"><input type="checkbox" id="shellToggle"><span class="slider"></span></span></div>
+          </div>
+          <div class="s-row" id="rowModernMenu" hidden>
+            <div class="s-text"><div class="s-title" data-i18n="s.modern"></div><div class="s-desc" id="modernDesc" data-i18n="s.modern.desc"></div></div>
+            <div class="s-ctl"><button class="btn" id="btnModernMenu"></button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 정보 -->
+      <section class="s-group" id="s-about">
+        <h2 data-i18n="nav.about"></h2>
+        <div class="s-card panel">
+          <div class="s-row"><div class="s-text"><div class="s-title">Trimly</div><div class="s-desc" data-i18n="about.desc"></div><div class="s-desc" id="aboutVersions"></div></div></div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="about.author"></div><div class="s-desc" data-i18n="about.authorDesc"></div></div>
+            <div class="s-ctl"><button class="btn sm" id="btnHomepage">GitHub</button></div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.userData"></div><div class="s-desc s-path" id="aboutUserData"></div></div>
+            <div class="s-ctl"><button class="btn sm" id="btnOpenUserData" data-i18n="s.openFolder"></button></div>
+          </div>
+          <div class="s-row">
+            <div class="s-text"><div class="s-title" data-i18n="s.reset"></div><div class="s-desc" data-i18n="s.reset.desc"></div></div>
+            <div class="s-ctl"><button class="btn sm danger" id="btnResetSettings" data-i18n="s.reset.btn"></button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- 내보내기 진행 -->
+  <div class="modal hidden" id="exportModal">
+    <div class="modal-card">
+      <h3 data-i18n="modal.exporting"></h3>
+      <p class="modal-file" id="exportFile"></p>
+      <div class="progress"><div class="bar" id="exportBar"></div></div>
+      <div class="progress-meta"><span id="exportPct">0%</span><span id="exportEta"></span></div>
+      <div class="modal-actions"><button class="btn" id="btnCancelExport" data-i18n="modal.cancel"></button></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <!-- 앱 로직(예전 Electron main/lib) → window.api 제공 -->
+  <script src="backend/host.js"></script>
+  <script src="backend/i18n.js"></script>
+  <script src="backend/settings.js"></script>
+  <script src="backend/media.js"></script>
+  <script src="backend/export.js"></script>
+  <script src="backend/shell.js"></script>
+  <script src="backend/api.js"></script>
+  <script src="backend/window.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Trimly Setup",
+  "version": "1.0.0",
+  "identifier": "com.trimly.setup",
+  "build": {
+    "frontendDist": "./ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "../src-tauri/icons/icon.ico",
+      "../src-tauri/icons/icon.png"
+    ],
+    "publisher": "Onliy",
+    "copyright": "Copyright © 2026 Onliy. ISC License.",
+    "shortDescription": "가볍고 빠른 동영상 자르기 도구",
+    "homepage": "https://github.com/onliys"
+  }
+}

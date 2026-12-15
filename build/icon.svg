@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <circle cx="512" cy="512" r="512" fill="#2B2E3B"/>
+  <g fill="none" stroke="#9FEAF9" stroke-width="22" stroke-linecap="round">
+    <!-- 궤도: 위쪽이 잘려 나간 원 -->
+    <path d="M 249 249 A 372 372 0 1 0 775 249"/>
+    <!-- 가위 손잡이 -->
+    <circle cx="372" cy="724" r="62"/>
+    <circle cx="652" cy="724" r="62"/>
+    <!-- 가위 날 -->
+    <path d="M 406 672 L 700 230"/>
+    <path d="M 618 672 L 324 230"/>
+  </g>
+  <!-- 축 -->
+  <circle cx="512" cy="513" r="26" fill="#9FEAF9"/>
+</svg>

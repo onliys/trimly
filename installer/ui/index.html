@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>Trimly</title>
+  <link rel="stylesheet" href="setup.css">
+</head>
+<body class="pending">
+  <header class="titlebar" id="titlebar">
+    <svg class="mini-logo" viewBox="120 120 784 784"><g stroke-width="56"><path d="M 249 249 A 372 372 0 1 0 775 249"/><circle cx="372" cy="724" r="62"/><circle cx="652" cy="724" r="62"/><path d="M 406 672 L 700 230M 618 672 L 324 230"/></g><circle class="fill" cx="512" cy="513" r="44"/></svg>
+    <span id="winTitle"></span>
+    <div class="caption">
+      <button class="cap-btn" id="capMin" tabindex="-1">&#xE921;</button>
+      <button class="cap-btn close" id="capClose" tabindex="-1">&#xE8BB;</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 로고 (모든 화면 공통) -->
+    <div class="hero">
+      <div class="logo-wrap">
+        <svg class="logo" viewBox="0 0 1024 1024">
+          <circle class="bg" cx="512" cy="512" r="512"/>
+          <g class="orbit"><path d="M 249 249 A 372 372 0 1 0 775 249"/></g>
+          <g class="scissors">
+            <circle cx="372" cy="724" r="62"/><circle cx="652" cy="724" r="62"/>
+            <path class="blade-a" d="M 406 672 L 700 230"/><path class="blade-b" d="M 618 672 L 324 230"/>
+          </g>
+          <circle class="fill" cx="512" cy="513" r="26"/>
+        </svg>
+      </div>
+      <h1>Trimly</h1>
+      <p class="tagline" data-t="tagline"></p>
+    </div>
+
+    <!-- 설치 -->
+    <section class="page" id="pageInstall">
+      <div class="card">
+        <div class="row">
+          <div class="label" data-t="location"></div>
+          <div class="path-row">
+            <div class="path" id="dirText"></div>
+            <button class="btn small" id="btnDir" data-t="change"></button>
+          </div>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="chkDesktop" checked><span class="box"></span><span data-t="desktop"></span></label>
+          <label class="check"><input type="checkbox" id="chkShell" checked><span class="box"></span><span data-t="shellMenu"></span></label>
+        </div>
+        <div class="space" id="spaceText"></div>
+      </div>
+      <p class="note" id="updateNote"></p>
+      <button class="btn primary big" id="btnInstall"></button>
+    </section>
+
+    <!-- 제거 -->
+    <section class="page" id="pageUninstall">
+      <div class="card">
+        <p class="question" data-t="unQuestion"></p>
+        <div class="path" id="unDirText"></div>
+        <label class="check"><input type="checkbox" id="chkData"><span class="box"></span><span data-t="unData"></span></label>
+      </div>
+      <div class="actions">
+        <button class="btn big" id="btnUnCancel" data-t="cancel"></button>
+        <button class="btn danger big" id="btnUninstall" data-t="uninstall"></button>
+      </div>
+    </section>
+
+    <!-- 진행 -->
+    <section class="page" id="pageProgress">
+      <p class="status" id="statusText"></p>
+      <div class="bar"><div class="fill-bar" id="bar"></div></div>
+      <p class="pct" id="pctText">0%</p>
+    </section>
+
+    <!-- 완료 -->
+    <section class="page" id="pageDone">
+      <div class="done-mark"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <p class="done-title" id="doneTitle"></p>
+      <p class="note" id="doneNote"></p>
+      <div class="actions" id="doneActions">
+        <button class="btn big" id="btnClose" data-t="close"></button>
+        <button class="btn primary big" id="btnLaunch" data-t="launch"></button>
+      </div>
+    </section>
+
+    <!-- 오류 -->
+    <section class="page" id="pageError">
+      <p class="done-title" data-t="errTitle"></p>
+      <pre class="error" id="errText"></pre>
+      <div class="actions">
+        <button class="btn big" id="btnErrClose" data-t="close"></button>
+        <button class="btn primary big" id="btnRetry" data-t="retry"></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Trimly 실행 중 -->
+  <div class="modal hidden" id="modalRunning">
+    <div class="dialog">
+      <p class="dlg-title" data-t="runTitle"></p>
+      <p class="dlg-text" data-t="runText"></p>
+      <div class="actions">
+        <button class="btn" id="btnRunCancel" data-t="cancel"></button>
+        <button class="btn primary" id="btnRunClose" data-t="runClose"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="setup.js"></script>
+</body>
+</html>
