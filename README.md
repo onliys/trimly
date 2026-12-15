@@ -1,5 +1,7 @@
 # Trimly
-
+<p align="center">
+  <img src="main.png" width="700">
+</p>
 클로드 딸깍으로 만든 가벼운 동영상 자르기 프로그램
 
 ## 기능
